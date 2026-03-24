@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>职业罗盘 · 探索你的未来</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Noto+Serif+SC:wght@300;400;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: rgba(255,255,255,0.08);
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --teal: #4ecdc4;
+    --rose: #e07070;
+    --violet: #9b7fe8;
+    --text: #e8e6f0;
+    --muted: rgba(232,230,240,0.45);
+    --radius: 16px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Serif SC', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background ── */
+  .bg-layer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 15% 20%, rgba(201,168,76,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 85% 70%, rgba(78,205,196,0.05) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 40% at 50% 50%, rgba(155,127,232,0.04) 0%, transparent 60%);
+  }
+  .bg-grid {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* ── Wrapper ── */
+  .wrapper { position: relative; z-index: 1; }
+
+  /* ── INTRO SCREEN ── */
+  #intro {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+    animation: fadeUp .8s ease both;
+  }
+
+  .compass-icon {
+    width: 100px; height: 100px; margin-bottom: 36px;
+    position: relative;
+  }
+  .compass-ring {
+    width: 100%; height: 100%;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    position: absolute;
+    animation: spin 20s linear infinite;
+  }
+  .compass-ring::before {
+    content: '';
+    position: absolute; inset: 6px;
+    border: 1px dashed rgba(201,168,76,0.35);
+    border-radius: 50%;
+  }
+  .compass-needle {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    width: 3px; height: 42px;
+    background: linear-gradient(to top, var(--rose), transparent 50%, var(--gold) 50%);
+    border-radius: 2px;
+    animation: sway 4s ease-in-out infinite;
+  }
+  .compass-center {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px; height: 8px;
+    background: var(--gold); border-radius: 50%;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes sway {
+    0%, 100% { transform: translate(-50%, -50%) rotate(-45deg); }
+    50% { transform: translate(-50%, -50%) rotate(-35deg); }
+  }
+
+  .label-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 3px;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: .7;
+  }
+
+  h1.hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 8vw, 76px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #fff 0%, var(--gold-light) 50%, var(--teal) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 16px; color: var(--muted);
+    max-width: 500px; line-height: 1.8;
+    margin-bottom: 48px;
+  }
+
+  .meta-badges {
+    display: flex; gap: 16px; justify-content: center;
+    flex-wrap: wrap; margin-bottom: 48px;
+  }
+  .badge {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 100px; padding: 8px 18px;
+    font-size: 13px; color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .badge span { color: var(--gold); }
+
+  .btn-start {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--gold), #a0782a);
+    color: #0a0a0f; font-weight: 600;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px; padding: 16px 40px;
+    border: none; border-radius: 100px; cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 0 40px rgba(201,168,76,.25);
+  }
+  .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 50px rgba(201,168,76,.4);
+  }
+  .btn-start svg { width: 18px; height: 18px; }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz { display: none; min-height: 100vh; padding: 30px 20px 60px; }
+
+  .quiz-header {
+    max-width: 700px; margin: 0 auto 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 20px;
+  }
+  .quiz-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; color: var(--gold);
+    letter-spacing: .5px;
+  }
+  .q-counter {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px; color: var(--muted);
+  }
+  .q-counter em { color: var(--text); font-style: normal; }
+
+  .progress-bar {
+    max-width: 700px; margin: 0 auto 50px;
+    height: 3px; background: var(--border); border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--teal));
+    border-radius: 3px;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  .question-card {
+    max-width: 700px; margin: 0 auto;
+    animation: slideIn .4s ease both;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .q-number {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--gold); letter-spacing: 2px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .q-number::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 3.5vw, 28px);
+    font-weight: 400; line-height: 1.5;
+    margin-bottom: 36px; color: var(--text);
+  }
+
+  .options-grid {
+    display: grid; gap: 12px;
+  }
+
+  .option-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 24px;
+    text-align: left; cursor: pointer;
+    color: var(--text); font-family: 'Noto Serif SC', serif;
+    font-size: 15px; line-height: 1.6;
+    display: flex; align-items: center; gap: 16px;
+    transition: all .2s;
+    position: relative; overflow: hidden;
+  }
+  .option-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,.06), rgba(78,205,196,.04));
+    opacity: 0; transition: opacity .2s;
+  }
+  .option-btn:hover { border-color: var(--gold); transform: translateX(4px); }
+  .option-btn:hover::before { opacity: 1; }
+
+  .opt-letter {
+    width: 32px; height: 32px; min-width: 32px;
+    border: 1px solid var(--border); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace; font-size: 12px; color: var(--gold);
+    transition: all .2s;
+  }
+  .option-btn:hover .opt-letter {
+    background: var(--gold); color: var(--bg); border-color: var(--gold);
+  }
+
+  /* ── RESULT SCREEN ── */
+  #result { display: none; min-height: 100vh; padding: 60px 20px; }
+
+  .result-inner {
+    max-width: 800px; margin: 0 auto;
+    animation: fadeUp .7s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-eyebrow {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 3px; color: var(--gold); margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 60px); font-weight: 900;
+    text-align: center; margin-bottom: 12px;
+    line-height: 1.1;
+  }
+
+  .result-subtitle {
+    text-align: center; color: var(--muted);
+    font-size: 16px; margin-bottom: 52px;
+  }
+
+  .career-hero {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 24px; padding: 48px;
+    margin-bottom: 32px; position: relative; overflow: hidden;
+  }
+  .career-hero::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,.1) 0%, transparent 70%);
+  }
+
+  .career-icon-big {
+    font-size: 56px; margin-bottom: 20px; display: block;
+  }
+  .career-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 42px); font-weight: 700;
+    margin-bottom: 8px; color: var(--gold-light);
+  }
+  .career-tagline {
+    font-size: 15px; color: var(--muted); margin-bottom: 28px;
+    font-style: italic;
+  }
+  .career-desc {
+    font-size: 15px; line-height: 2; color: var(--text);
+    max-width: 600px;
+  }
+
+  .scores-section { margin-bottom: 32px; }
+  .scores-title {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 2px; color: var(--muted);
+    margin-bottom: 20px; text-transform: uppercase;
+  }
+  .score-row {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 14px;
+  }
+  .score-label { font-size: 14px; color: var(--muted); min-width: 90px; }
+  .score-track {
+    flex: 1; height: 6px; background: var(--border);
+    border-radius: 6px; overflow: hidden;
+  }
+  .score-bar {
+    height: 100%; border-radius: 6px;
+    background: linear-gradient(90deg, var(--gold), var(--teal));
+    transition: width 1s cubic-bezier(.4,0,.2,1);
+    width: 0;
+  }
+  .score-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; color: var(--gold); min-width: 32px; text-align: right;
+  }
+
+  .jobs-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;
+    margin-bottom: 40px;
+  }
+  .job-chip {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 18px;
+    font-size: 14px; display: flex; align-items: center; gap: 10px;
+  }
+
+  .traits-list {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px;
+  }
+  .trait {
+    background: rgba(201,168,76,.1); border: 1px solid rgba(201,168,76,.2);
+    border-radius: 100px; padding: 6px 16px; font-size: 13px; color: var(--gold-light);
+  }
+
+  .btn-restart {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); font-family: 'Noto Serif SC', serif;
+    font-size: 15px; padding: 14px 32px; border-radius: 100px;
+    cursor: pointer; transition: all .2s;
+  }
+  .btn-restart:hover {
+    border-color: var(--gold); color: var(--gold);
+  }
+
+  /* Divider */
+  .divider {
+    border: none; border-top: 1px solid var(--border); margin: 32px 0;
+  }
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="bg-grid"></div>
+<div class="wrapper">
+
+<!-- ═══════════ INTRO ═══════════ -->
+<section id="intro">
+  <div class="compass-icon">
+    <div class="compass-ring"></div>
+    <div class="compass-needle"></div>
+    <div class="compass-center"></div>
+  </div>
+  <div class="label-tag">职业罗盘</div>
+  <h1 class="hero-title">探索你的<br>职业方向</h1>
+  <p class="hero-sub">
+    通过 35 道精心设计的问题，分析你的思维方式、价值取向与兴趣偏好，
+    为你描绘专属的职业发展蓝图。
+  </p>
+  <div class="meta-badges">
+    <div class="badge"><span>35</span> 道题目</div>
+    <div class="badge">约 <span>5</span> 分钟</div>
+    <div class="badge"><span>8</span> 大职业方向</div>
+  </div>
+  <button class="btn-start" onclick="startQuiz()">
+    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    开始测试
+  </button>
+</section>
+
+<!-- ═══════════ QUIZ ═══════════ -->
+<section id="quiz">
+  <div class="quiz-header">
+    <div class="quiz-logo">职业罗盘</div>
+    <div class="q-counter">第 <em id="qNum">1</em> 题 / 35</div>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="question-card" id="questionCard">
+    <div class="q-number" id="qLabel">Q · 01</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options-grid" id="optionsGrid"></div>
+  </div>
+</section>
+
+<!-- ═══════════ RESULT ═══════════ -->
+<section id="result">
+  <div class="result-inner">
+    <div class="result-eyebrow">YOUR COMPASS RESULT</div>
+    <h2 class="result-title" id="resultTitle"></h2>
+    <p class="result-subtitle" id="resultSubtitle"></p>
+
+    <div class="career-hero">
+      <span class="career-icon-big" id="careerIcon"></span>
+      <div class="career-name" id="careerName"></div>
+      <div class="career-tagline" id="careerTagline"></div>
+      <p class="career-desc" id="careerDesc"></p>
+    </div>
+
+    <hr class="divider">
+
+    <div class="scores-section">
+      <div class="scores-title">各维度匹配度</div>
+      <div id="scoresContainer"></div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="scores-title" style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--muted);margin-bottom:16px;">适合职位</div>
+    <div class="jobs-grid" id="jobsGrid"></div>
+
+    <hr class="divider">
+
+    <div class="scores-title" style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--muted);margin-bottom:16px;">你的核心特质</div>
+    <div class="traits-list" id="traitsList"></div>
+
+    <div style="text-align:center;margin-top:48px;">
+      <button class="btn-restart" onclick="restart()">↩ 重新测试</button>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ════════════════════════════════
+   DATA: QUESTIONS & CATEGORIES
+════════════════════════════════ */
+const CATS = ['创意艺术','科技工程','商业管理','医疗健康','科学研究','教育传播','社会服务','法律政务'];
+
+const questions = [
+  // Q1
+  { text: "你最享受哪种工作状态？",
+    opts: [
+      {t:"沉浸在创作中，天马行空地构思", s:[3,0,0,0,0,0,0,0]},
+      {t:"解决棘手的技术难题，感受逻辑的快感", s:[0,3,0,0,1,0,0,0]},
+      {t:"带领团队推进项目，看到目标达成", s:[0,0,3,0,0,0,0,1]},
+      {t:"帮助他人解决问题，看到他们的改变", s:[0,0,0,1,0,1,3,0]},
+    ]},
+  // Q2
+  { text: "周末你更愿意如何度过？",
+    opts: [
+      {t:"参观展览、看电影、写写画画", s:[3,0,0,0,0,0,0,0]},
+      {t:"研究新技术或编写代码", s:[0,3,0,0,1,0,0,0]},
+      {t:"和朋友聚会，拓展人脉", s:[0,0,2,0,0,0,1,0]},
+      {t:"阅读或钻研感兴趣的专业知识", s:[0,0,0,1,2,1,0,0]},
+    ]},
+  // Q3
+  { text: "面对一个新事物，你的第一反应是？",
+    opts: [
+      {t:"思考如何将它变成一件美丽的东西", s:[3,0,0,0,0,0,0,0]},
+      {t:"想弄清楚它是怎么运作的", s:[0,3,0,0,2,0,0,0]},
+      {t:"评估它的商业价值和应用场景", s:[0,0,3,0,0,0,0,0]},
+      {t:"想研究它背后的原理和数据", s:[0,1,0,0,3,0,0,0]},
+    ]},
+  // Q4
+  { text: "你认为自己最大的优势是？",
+    opts: [
+      {t:"独特的创造力和审美", s:[3,0,0,0,0,1,0,0]},
+      {t:"严密的逻辑和分析能力", s:[0,3,0,0,2,0,0,1]},
+      {t:"沟通协调和领导力", s:[0,0,3,0,0,1,1,1]},
+      {t:"耐心、细致和共情能力", s:[0,0,0,3,0,1,2,0]},
+    ]},
+  // Q5
+  { text: "你更倾向于哪种工作成果？",
+    opts: [
+      {t:"一件引发共鸣的作品", s:[3,0,0,0,0,1,0,0]},
+      {t:"一个运行流畅的系统或产品", s:[0,3,1,0,0,0,0,0]},
+      {t:"一份让公司盈利的方案", s:[0,0,3,0,0,0,0,0]},
+      {t:"一篇改变认知的研究报告", s:[0,1,0,0,3,1,0,0]},
+    ]},
+  // Q6
+  { text: "你在团队中通常扮演什么角色？",
+    opts: [
+      {t:"提供灵感和创意的人", s:[3,0,0,0,1,0,0,0]},
+      {t:"负责技术实现的专家", s:[0,3,0,0,1,0,0,0]},
+      {t:"统筹全局的组织者", s:[0,0,3,0,0,0,0,1]},
+      {t:"负责沟通协调的联络人", s:[0,0,1,0,0,2,2,0]},
+    ]},
+  // Q7
+  { text: "如果可以选择，你的工作环境更偏向？",
+    opts: [
+      {t:"充满设计感的开放式创意空间", s:[3,0,0,0,0,0,0,0]},
+      {t:"设备齐全的实验室或机房", s:[0,3,0,0,2,0,0,0]},
+      {t:"高效的商业中心或办公室", s:[0,0,3,0,0,0,0,1]},
+      {t:"户外、社区或流动的工作场所", s:[0,0,0,1,0,1,3,0]},
+    ]},
+  // Q8
+  { text: "做决策时，你更依赖？",
+    opts: [
+      {t:"直觉和感受", s:[3,0,0,1,0,0,0,0]},
+      {t:"数据和逻辑分析", s:[0,3,1,0,3,0,0,1]},
+      {t:"过往经验和案例", s:[0,0,2,1,0,1,1,2]},
+      {t:"规则和原则", s:[0,0,1,0,0,0,0,3]},
+    ]},
+  // Q9
+  { text: "你更希望自己的工作能带来什么影响？",
+    opts: [
+      {t:"让世界变得更美，丰富人们的精神世界", s:[3,0,0,0,0,1,0,0]},
+      {t:"推动技术进步，让生活更便利", s:[0,3,0,0,1,0,0,0]},
+      {t:"创造经济价值，推动行业发展", s:[0,0,3,0,0,0,0,0]},
+      {t:"减少社会不公，帮助弱势群体", s:[0,0,0,1,0,0,3,1]},
+    ]},
+  // Q10
+  { text: "以下哪个词最吸引你？",
+    opts: [
+      {t:"表达", s:[3,0,0,0,0,1,0,0]},
+      {t:"创新", s:[0,3,0,0,2,0,0,0]},
+      {t:"增长", s:[0,0,3,0,0,0,0,0]},
+      {t:"治愈", s:[0,0,0,3,0,1,2,0]},
+    ]},
+  // Q11
+  { text: "你最害怕哪种工作状态？",
+    opts: [
+      {t:"每天重复同样的流程，毫无创意空间", s:[3,0,0,0,0,0,0,0]},
+      {t:"与技术完全脱节，只能处理人际关系", s:[0,3,0,0,1,0,0,0]},
+      {t:"没有目标感，工作没有实际产出", s:[0,0,3,0,0,0,0,1]},
+      {t:"独自面对冷冰冰的数字，没有人的温度", s:[0,0,0,2,0,1,3,0]},
+    ]},
+  // Q12
+  { text: "你更认同哪种成功定义？",
+    opts: [
+      {t:"创作出令自己骄傲的作品", s:[3,0,0,0,0,0,0,0]},
+      {t:"解决一个别人解决不了的问题", s:[0,2,0,0,3,0,0,0]},
+      {t:"建立起自己的事业版图", s:[0,0,3,0,0,0,0,0]},
+      {t:"被所帮助的人真诚地感谢", s:[0,0,0,2,0,2,3,0]},
+    ]},
+  // Q13
+  { text: "你更喜欢处理哪类问题？",
+    opts: [
+      {t:"如何让这个设计更有感染力？", s:[3,0,0,0,0,0,0,0]},
+      {t:"这个 bug 是怎么产生的？", s:[0,3,0,0,2,0,0,0]},
+      {t:"怎样才能降低成本、提升利润？", s:[0,0,3,0,0,0,0,0]},
+      {t:"病因究竟是什么？", s:[0,0,0,3,1,0,0,0]},
+    ]},
+  // Q14
+  { text: "下列课程中，你最想学？",
+    opts: [
+      {t:"创意写作 / 视觉艺术", s:[3,0,0,0,0,1,0,0]},
+      {t:"人工智能 / 软件开发", s:[0,3,0,0,1,0,0,0]},
+      {t:"市场营销 / 商业战略", s:[0,0,3,0,0,0,0,0]},
+      {t:"公共政策 / 法律", s:[0,0,1,0,0,0,1,3]},
+    ]},
+  // Q15
+  { text: "你如何看待「规则」？",
+    opts: [
+      {t:"规则是用来打破的，创新需要突破边界", s:[3,0,0,0,1,0,0,0]},
+      {t:"规则有其存在的逻辑，应当理解后运用", s:[0,2,1,0,2,0,0,1]},
+      {t:"规则是框架，在框架内灵活操作", s:[0,0,3,0,0,0,0,1]},
+      {t:"规则是公正的基础，必须被尊重", s:[0,0,0,0,0,0,1,3]},
+    ]},
+  // Q16
+  { text: "你更容易被哪类新闻打动？",
+    opts: [
+      {t:"一个绝美展览或创作者的故事", s:[3,0,0,0,0,0,0,0]},
+      {t:"科技突破，比如 AI 或太空探索", s:[0,3,0,0,2,0,0,0]},
+      {t:"一家初创公司成功上市", s:[0,0,3,0,0,0,0,0]},
+      {t:"弱势群体获得援助或正义伸张", s:[0,0,0,1,0,1,3,1]},
+    ]},
+  // Q17
+  { text: "你更倾向于哪种工作模式？",
+    opts: [
+      {t:"自由独立，按自己的节奏创作", s:[3,0,0,0,1,0,0,0]},
+      {t:"专注钻研，深度投入一个领域", s:[0,3,0,0,3,0,0,0]},
+      {t:"快速迭代，在变化中抓住机会", s:[0,1,3,0,0,0,0,0]},
+      {t:"稳定规律，有清晰的职责边界", s:[0,0,0,2,0,1,1,2]},
+    ]},
+  // Q18
+  { text: "你更期待哪种职业体验？",
+    opts: [
+      {t:"每天都面对不同的创意挑战", s:[3,0,0,0,0,0,0,0]},
+      {t:"持续学习前沿知识和技能", s:[0,3,0,0,2,1,0,0]},
+      {t:"不断拓展事业和人脉版图", s:[0,0,3,0,0,0,0,1]},
+      {t:"看到自己帮助的人真实改变", s:[0,0,0,2,0,1,3,0]},
+    ]},
+  // Q19
+  { text: "以下哪个场景让你感到兴奋？",
+    opts: [
+      {t:"你的作品被数万人看到并深受感动", s:[3,0,0,0,0,1,0,0]},
+      {t:"你开发的功能被几百万用户使用", s:[0,3,1,0,0,0,0,0]},
+      {t:"你主导的项目让公司营收翻倍", s:[0,0,3,0,0,0,0,0]},
+      {t:"你帮助的患者完全康复出院", s:[0,0,0,3,0,0,1,0]},
+    ]},
+  // Q20
+  { text: "你对风险的态度是？",
+    opts: [
+      {t:"愿意为了艺术追求冒险尝试", s:[3,0,0,0,0,0,0,0]},
+      {t:"接受技术探索的不确定性", s:[0,3,0,0,2,0,0,0]},
+      {t:"善于计算和管理风险", s:[0,0,3,0,0,0,0,1]},
+      {t:"偏好低风险、稳定的工作", s:[0,0,0,2,0,1,1,2]},
+    ]},
+  // Q21
+  { text: "你更希望别人怎么评价你？",
+    opts: [
+      {t:"「你真的很有创意」", s:[3,0,0,0,0,0,0,0]},
+      {t:"「你解决问题的能力太强了」", s:[0,2,1,0,2,0,0,1]},
+      {t:"「你是天生的领导者」", s:[0,0,3,0,0,0,0,1]},
+      {t:"「你让我感到安心和被理解」", s:[0,0,0,2,0,1,3,0]},
+    ]},
+  // Q22
+  { text: "你最欣赏哪种人？",
+    opts: [
+      {t:"宫崎骏式的创作天才", s:[3,0,0,0,0,0,0,0]},
+      {t:"马斯克式的科技创新者", s:[0,3,1,0,1,0,0,0]},
+      {t:"稻盛和夫式的商业哲学家", s:[0,0,3,0,0,1,0,1]},
+      {t:"特蕾莎修女式的社会奉献者", s:[0,0,0,1,0,1,3,0]},
+    ]},
+  // Q23
+  { text: "你希望十年后的自己在做什么？",
+    opts: [
+      {t:"出版了自己的作品或有了个人品牌", s:[3,0,0,0,0,0,0,0]},
+      {t:"在顶级公司担任技术负责人", s:[0,3,1,0,1,0,0,0]},
+      {t:"创立了自己的公司或成为行业高管", s:[0,0,3,0,0,0,0,1]},
+      {t:"在某个领域帮助了很多人", s:[0,0,0,2,0,2,3,0]},
+    ]},
+  // Q24
+  { text: "遇到人际冲突时，你的处理方式是？",
+    opts: [
+      {t:"凭直觉感知对方情绪，用共情化解", s:[2,0,0,1,0,0,3,0]},
+      {t:"用逻辑分析矛盾根源，提出方案", s:[0,2,1,0,2,0,0,1]},
+      {t:"主导谈判，找到双赢的解决路径", s:[0,0,3,0,0,0,0,2]},
+      {t:"查找规则或先例，按程序处理", s:[0,0,0,0,0,0,0,3]},
+    ]},
+  // Q25
+  { text: "你更在意哪种学习体验？",
+    opts: [
+      {t:"自己动手做出一件作品", s:[3,0,0,0,0,0,0,0]},
+      {t:"掌握一门新技术或编程语言", s:[0,3,0,0,1,0,0,0]},
+      {t:"学习如何谈判或提升领导力", s:[0,0,3,0,0,0,0,1]},
+      {t:"深入理解一个学术或科学概念", s:[0,1,0,1,3,1,0,0]},
+    ]},
+  // Q26
+  { text: "你对「稳定」的看法是？",
+    opts: [
+      {t:"稳定会扼杀灵感，我要不断变化", s:[3,0,0,0,0,0,0,0]},
+      {t:"稳定的环境让我更专注于技术深度", s:[0,3,0,0,2,0,0,0]},
+      {t:"稳定是基础，但我追求持续增长", s:[0,0,3,0,0,0,0,1]},
+      {t:"稳定很重要，它让我能长期帮助他人", s:[0,0,0,2,0,1,2,1]},
+    ]},
+  // Q27
+  { text: "你最享受哪类对话？",
+    opts: [
+      {t:"聊创意、聊艺术、聊美学", s:[3,0,0,0,0,0,0,0]},
+      {t:"聊技术、聊未来、聊科技趋势", s:[0,3,0,0,1,0,0,0]},
+      {t:"聊商业、聊策略、聊市场机会", s:[0,0,3,0,0,0,0,0]},
+      {t:"聊人生、聊社会问题、聊如何让世界更好", s:[0,0,0,1,1,1,2,1]},
+    ]},
+  // Q28
+  { text: "你倾向于处理哪类信息？",
+    opts: [
+      {t:"图像、声音、色彩等感官信息", s:[3,0,0,0,0,0,0,0]},
+      {t:"代码、数据、算法等结构性信息", s:[0,3,0,0,2,0,0,0]},
+      {t:"市场、财务、竞争等商业信息", s:[0,0,3,0,0,0,0,0]},
+      {t:"人的情绪、行为和社会现象", s:[0,0,0,2,1,1,3,0]},
+    ]},
+  // Q29
+  { text: "以下哪本书最可能在你的书架上？",
+    opts: [
+      {t:"《百年孤独》或《设计的法则》", s:[3,0,0,0,0,1,0,0]},
+      {t:"《深度学习》或《算法》", s:[0,3,0,0,2,0,0,0]},
+      {t:"《从0到1》或《原则》", s:[0,0,3,0,0,0,0,0]},
+      {t:"《活出生命的意义》或《非暴力沟通》", s:[0,0,0,1,0,2,2,1]},
+    ]},
+  // Q30
+  { text: "你更愿意接受哪种挑战？",
+    opts: [
+      {t:"完成一个前所未有的创作项目", s:[3,0,0,0,0,0,0,0]},
+      {t:"攻克一个技术上极难的问题", s:[0,3,0,0,3,0,0,0]},
+      {t:"把一个濒临失败的项目扭亏为盈", s:[0,0,3,0,0,0,0,1]},
+      {t:"让一个陷入困境的人重拾希望", s:[0,0,0,2,0,1,3,0]},
+    ]},
+  // Q31
+  { text: "你认为哪种能力最关键？",
+    opts: [
+      {t:"想象力和表达力", s:[3,0,0,0,0,1,0,0]},
+      {t:"抽象思维和计算能力", s:[0,3,0,0,3,0,0,0]},
+      {t:"判断力和执行力", s:[0,0,3,0,0,0,0,1]},
+      {t:"观察力和同理心", s:[0,0,0,2,1,1,3,0]},
+    ]},
+  // Q32
+  { text: "你更希望工作体现哪种价值？",
+    opts: [
+      {t:"美感与个性", s:[3,0,0,0,0,0,0,0]},
+      {t:"效率与智慧", s:[0,3,0,0,2,0,0,0]},
+      {t:"财富与成就", s:[0,0,3,0,0,0,0,0]},
+      {t:"公平与关怀", s:[0,0,0,2,0,1,2,2]},
+    ]},
+  // Q33
+  { text: "如果要开设一门课，你最想教什么？",
+    opts: [
+      {t:"写作、摄影或音乐创作", s:[3,0,0,0,0,1,0,0]},
+      {t:"编程或数据科学", s:[0,3,0,0,1,1,0,0]},
+      {t:"创业或商业思维", s:[0,0,3,0,0,0,0,0]},
+      {t:"心理健康或人生规划", s:[0,0,0,2,0,2,2,0]},
+    ]},
+  // Q34
+  { text: "你会为哪种项目熬夜？",
+    opts: [
+      {t:"打磨一件自己的作品", s:[3,0,0,0,0,0,0,0]},
+      {t:"修复一个关键 bug 或完成技术攻坚", s:[0,3,0,0,2,0,0,0]},
+      {t:"准备一份重要的商业提案", s:[0,0,3,0,0,0,0,0]},
+      {t:"为一个需要帮助的人提供支持", s:[0,0,0,2,0,1,3,0]},
+    ]},
+  // Q35
+  { text: "最后，你希望自己的职业生涯留下什么？",
+    opts: [
+      {t:"一件传世之作或影响深远的作品", s:[3,0,0,0,0,0,0,0]},
+      {t:"一项改变行业的技术或发明", s:[0,3,0,0,2,0,0,0]},
+      {t:"一家优秀的公司或商业遗产", s:[0,0,3,0,0,0,0,0]},
+      {t:"无数被改变的生命和故事", s:[0,0,0,1,0,1,3,1]},
+    ]},
+];
+
+/* ════════════════════════════════
+   CAREER RESULTS
+════════════════════════════════ */
+const careers = [
+  {
+    name: "创意与艺术",
+    icon: "🎨",
+    color: "#e07070",
+    tagline: "用感知与想象，为世界赋予意义",
+    desc: "你拥有敏锐的感知力和丰富的表达欲，适合在创意领域发光发热。无论是视觉设计、影视创作、写作还是音乐，你都能将内心世界转化为触动人心的作品。你不满足于重复，享受每一次全新的创作挑战。",
+    jobs: ["UI/UX 设计师","品牌设计师","插画师","影视导演","编剧","音乐制作人","摄影师","创意总监"],
+    traits: ["想象力丰富","审美独特","感受敏锐","追求个性","渴望表达"]
+  },
+  {
+    name: "科技与工程",
+    icon: "⚙️",
+    color: "#4ecdc4",
+    tagline: "以逻辑为工具，构建未来世界",
+    desc: "你热衷于理解系统的运作方式，享受攻克技术难题的成就感。编程、工程设计、人工智能……你在结构化的挑战中如鱼得水。你的思维严密，擅长将复杂问题分解为可操作的步骤，并用技术手段实现突破。",
+    jobs: ["软件工程师","算法工程师","数据科学家","产品经理","系统架构师","AI 研究员","嵌入式工程师","网络安全专家"],
+    traits: ["逻辑严密","好奇心强","解决问题","持续学习","专注深耕"]
+  },
+  {
+    name: "商业与管理",
+    icon: "📈",
+    color: "#f7b731",
+    tagline: "洞察市场规律，驱动价值创造",
+    desc: "你天生具有商业敏感度，善于识别机会、整合资源、推动增长。你享受带领团队达成目标，对策略和竞争充满热情。无论是创业、管理还是市场营销，你都能在变化与挑战中找到突破口。",
+    jobs: ["产品总监","市场总监","创业者","投资顾问","战略咨询师","品牌经理","运营负责人","商业分析师"],
+    traits: ["商业嗅觉","领导力强","目标导向","善于决策","执行力强"]
+  },
+  {
+    name: "医疗与健康",
+    icon: "🩺",
+    color: "#a29bfe",
+    tagline: "以专业与温情，守护生命健康",
+    desc: "你关注人的身心状态，对生命科学充满尊重。你有耐心、有责任感，愿意为他人的健康倾注精力。医学、护理、心理咨询或公共卫生……这些领域需要你这样兼具专业能力与人文关怀的人。",
+    jobs: ["医生","护士","心理咨询师","营养师","健康管理师","公共卫生专家","药剂师","康复治疗师"],
+    traits: ["高度责任感","共情能力","细心谨慎","持续学习","关怀生命"]
+  },
+  {
+    name: "科学与研究",
+    icon: "🔬",
+    color: "#55efc4",
+    tagline: "探索未知边界，追寻真理之光",
+    desc: "你对世界的运作方式充满好奇，享受深度研究和发现的过程。数据、实验、理论……你能在枯燥中找到美，在细节中发现规律。学术研究、科学探索或交叉学科创新，都是你可以大放异彩的舞台。",
+    jobs: ["科研学者","数据分析师","生命科学研究员","气候科学家","实验室主任","科技记者","技术顾问","高校教授"],
+    traits: ["求知欲强","严谨细致","深度思考","耐得寂寞","发现规律"]
+  },
+  {
+    name: "教育与传播",
+    icon: "📚",
+    color: "#fd79a8",
+    tagline: "传递知识与思想，点亮无数心灯",
+    desc: "你善于表达，喜欢将复杂的知识转化为清晰易懂的内容。你关注他人的成长，享受看到别人「顿悟」的瞬间。教育、新闻、内容创作或公共演讲……你拥有影响他人思维的天赋。",
+    jobs: ["教师","大学讲师","内容创作者","媒体编辑","培训师","教育产品设计师","公众演讲者","科普作家"],
+    traits: ["表达清晰","热爱分享","启发他人","耐心细致","思维开阔"]
+  },
+  {
+    name: "社会服务",
+    icon: "🤝",
+    color: "#6c5ce7",
+    tagline: "以行动回应社会需求，书写人间温暖",
+    desc: "你天生具有强烈的社会责任感，愿意为他人的福祉投入时间和精力。社会工作、NGO、公益机构、社区服务……这些领域需要你这样真诚、有行动力、富有同理心的人来推动改变。",
+    jobs: ["社会工作者","公益项目负责人","心理援助师","社区运营","扶贫专员","NGO 项目官员","儿童福利工作者","难民援助工作者"],
+    traits: ["同理心深厚","行动力强","责任担当","关注公平","无私奉献"]
+  },
+  {
+    name: "法律与政务",
+    icon: "⚖️",
+    color: "#b2bec3",
+    tagline: "维护规则与正义，守护社会秩序",
+    desc: "你注重原则、善于逻辑推理，对规则和公平有强烈的信念。法律、政策、外交或公共管理，都是你可以发挥严密思维与正义感的领域。你善于在复杂情境中找到合理的解决路径。",
+    jobs: ["律师","法官","政策研究员","检察官","外交官","政府公务员","合规经理","立法顾问"],
+    traits: ["逻辑严谨","原则坚定","分析能力","沟通说服","正义感强"]
+  },
+];
+
+/* ════════════════════════════════
+   STATE
+════════════════════════════════ */
+let current = 0;
+let scores = [0,0,0,0,0,0,0,0];
+
+/* ════════════════════════════════
+   FUNCTIONS
+════════════════════════════════ */
+function startQuiz() {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('quiz').style.animation = 'fadeUp .5s ease both';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const labels = ['A','B','C','D'];
+
+  document.getElementById('qNum').textContent = current + 1;
+  document.getElementById('qLabel').textContent = `Q · ${String(current+1).padStart(2,'0')}`;
+
+  const fill = ((current) / questions.length) * 100;
+  document.getElementById('progressFill').style.width = fill + '%';
+
+  // Recreate card with animation
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  card.offsetHeight; // reflow
+  card.style.animation = 'slideIn .4s ease both';
+
+  document.getElementById('qText').textContent = q.text;
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${labels[i]}</span><span>${opt.t}</span>`;
+    btn.onclick = () => selectAnswer(opt.s);
+    grid.appendChild(btn);
+  });
+}
+
+function selectAnswer(s) {
+  s.forEach((v, i) => scores[i] += v);
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz').style.display = 'none';
+  const result = document.getElementById('result');
+  result.style.display = 'block';
+
+  const max = Math.max(...scores);
+  const topIdx = scores.indexOf(max);
+  const career = careers[topIdx];
+
+  document.getElementById('resultTitle').textContent = `你的方向 · ${career.name}`;
+  document.getElementById('resultTitle').style.color = career.color;
+  document.getElementById('resultSubtitle').textContent = '根据你的回答，以下是你的职业罗盘分析结果';
+
+  document.getElementById('careerIcon').textContent = career.icon;
+  document.getElementById('careerName').textContent = career.name;
+  document.getElementById('careerName').style.color = career.color;
+  document.getElementById('careerTagline').textContent = career.tagline;
+  document.getElementById('careerDesc').textContent = career.desc;
+
+  // Scores
+  const totalScore = scores.reduce((a,b) => a+b, 0) || 1;
+  const container = document.getElementById('scoresContainer');
+  container.innerHTML = '';
+  scores.forEach((s, i) => {
+    const pct = Math.round((s / totalScore) * 100);
+    const row = document.createElement('div');
+    row.className = 'score-row';
+    row.innerHTML = `
+      <span class="score-label">${CATS[i]}</span>
+      <div class="score-track"><div class="score-bar" data-pct="${pct}"></div></div>
+      <span class="score-val">${pct}%</span>
+    `;
+    container.appendChild(row);
+  });
+
+  // Jobs
+  const jobsGrid = document.getElementById('jobsGrid');
+  jobsGrid.innerHTML = '';
+  const jobEmojis = ['💼','🎯','⭐','🚀','💡','🌟','🔑','✨'];
+  career.jobs.forEach((j, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'job-chip';
+    chip.innerHTML = `<span>${jobEmojis[i]}</span><span>${j}</span>`;
+    jobsGrid.appendChild(chip);
+  });
+
+  // Traits
+  const traitsList = document.getElementById('traitsList');
+  traitsList.innerHTML = '';
+  career.traits.forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'trait';
+    span.textContent = t;
+    traitsList.appendChild(span);
+  });
+
+  // Animate bars after render
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      document.querySelectorAll('.score-bar').forEach(bar => {
+        bar.style.width = bar.dataset.pct + '%';
+      });
+    }, 300);
+  });
+}
+
+function restart() {
+  current = 0;
+  scores = [0,0,0,0,0,0,0,0];
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('intro').style.display = '';
+  document.getElementById('intro').style.animation = 'fadeUp .5s ease both';
+}
+</script>
+</body>
+</html>
